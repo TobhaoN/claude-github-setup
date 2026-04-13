@@ -3,361 +3,368 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claude × GitHub Setup Guide</title>
+<title>Claude Power User Setup Guide</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
-:root {
-  --bg:#0d0f12;--surface:#13161b;--border:#1e2229;--border-bright:#2a303b;
-  --text:#e8eaf0;--muted:#6b7280;--accent:#3b82f6;--accent-glow:rgba(59,130,246,.15);
-  --green:#22c55e;--green-glow:rgba(34,197,94,.12);--amber:#f59e0b;--amber-glow:rgba(245,158,11,.12);
-  --red:#ef4444;--teal:#14b8a6;--teal-glow:rgba(20,184,166,.12);
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.65;min-height:100vh;padding:0 0 80px}
-
-/* HERO */
-.hero{background:linear-gradient(160deg,#0d1117 0%,#0d1623 50%,#0d0f12 100%);border-bottom:1px solid var(--border);padding:64px 40px 56px;text-align:center;position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(59,130,246,.08) 0%,transparent 70%);pointer-events:none}
-.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent-glow);border:1px solid rgba(59,130,246,.25);border-radius:100px;padding:6px 16px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:24px}
-.hero-title{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(36px,5vw,58px);font-weight:400;line-height:1.15;color:#f1f5f9;max-width:680px;margin:0 auto 16px}
-.hero-title em{font-style:italic;color:var(--accent)}
-.hero-sub{color:var(--muted);max-width:520px;margin:0 auto 36px;font-size:15.5px;line-height:1.6}
-.hero-time{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-family:'DM Mono',monospace}
-.hero-time .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+:root{--bg:#0d0f12;--surface:#13161b;--border:#1e2229;--border-bright:#2a303b;--text:#e8eaf0;--muted:#6b7280;--accent:#3b82f6;--accent-glow:rgba(59,130,246,.15);--green:#22c55e;--green-glow:rgba(34,197,94,.12);--amber:#f59e0b;--amber-glow:rgba(245,158,11,.12);--purple:#a855f7;--purple-glow:rgba(168,85,247,.12);--teal:#14b8a6;--teal-glow:rgba(20,184,166,.12);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.65;padding:0 0 80px;}
+.hero{background:linear-gradient(160deg,#0d1117 0%,#0d1623 50%,#0d0f12 100%);border-bottom:1px solid var(--border);padding:64px 40px 56px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(59,130,246,.08) 0%,transparent 70%);pointer-events:none;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--accent-glow);border:1px solid rgba(59,130,246,.25);border-radius:100px;padding:6px 16px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:24px;}
+.hero-title{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(34px,5vw,56px);font-weight:400;line-height:1.15;color:#f1f5f9;max-width:720px;margin:0 auto 16px;}
+.hero-title em{font-style:italic;color:var(--accent);}
+.hero-sub{color:var(--muted);max-width:560px;margin:0 auto 36px;font-size:15.5px;line-height:1.6;}
+.hero-time{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-family:'DM Mono',monospace;}
+.hero-time .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-
-/* LAYOUT */
-.container{max-width:780px;margin:0 auto;padding:0 24px}
-
-/* OVERVIEW BAR */
-.overview{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:48px auto 0;max-width:780px}
-.overview-item{background:var(--surface);padding:20px 14px;text-align:center}
-.overview-num{font-family:'Instrument Serif',serif;font-size:28px;line-height:1;margin-bottom:6px}
-.overview-num.alpha{color:var(--teal)}
-.overview-num.num{color:var(--accent)}
-.overview-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-
-/* SECTION LABEL */
-.section-label{display:flex;align-items:center;gap:14px;margin:56px 0 32px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
-.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
-.section-label.prereq-label{color:var(--teal)}
-
-/* STEPS */
-.steps{margin-top:0}
-.step{position:relative;padding-left:60px;margin-bottom:48px}
-.step:last-child{margin-bottom:0}
-.step-connector{position:absolute;left:19px;top:44px;bottom:-48px;width:2px;background:var(--border)}
-.step:last-child .step-connector{display:none}
-.step-num{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--surface);border:2px solid var(--border-bright);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;flex-shrink:0;z-index:1}
-.step-num.alpha{color:var(--teal);border-color:rgba(20,184,166,.3);background:var(--teal-glow)}
-.step-num.num{color:var(--accent)}
-.step-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
-.step-title{font-family:'Instrument Serif',serif;font-size:22px;color:#f1f5f9;line-height:1.2;padding-top:8px}
-.step-time-badge{flex-shrink:0;margin-top:10px;font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);background:var(--border);border-radius:6px;padding:3px 8px;white-space:nowrap}
-.step-body{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
-.step-body.prereq-body{border-color:rgba(20,184,166,.2)}
-.step-content{padding:22px 24px}
-.step-content p{color:#9ca3af;margin-bottom:14px}
-.step-content p:last-child{margin-bottom:0}
-.step-content a{color:var(--accent);text-decoration:none}
-.step-content a:hover{text-decoration:underline}
-
-/* SUBSTEPS */
-.substeps{list-style:none;padding:0;margin:12px 0}
-.substeps li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);color:#9ca3af;font-size:14.5px;align-items:flex-start}
-.substeps li:last-child{border-bottom:none;padding-bottom:0}
-.sub-num{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--accent-glow);border:1px solid rgba(59,130,246,.3);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);margin-top:1px}
-.sub-num.teal{background:var(--teal-glow);border-color:rgba(20,184,166,.3);color:var(--teal)}
-.substeps li strong{color:var(--text);font-weight:600}
-
-/* CODE */
-.code-block{background:#090b0e;border-top:1px solid var(--border);padding:16px 20px;font-family:'DM Mono',monospace;font-size:13px;color:#7dd3fc;white-space:pre-wrap;word-break:break-all;line-height:1.6}
-.code-label{display:flex;align-items:center;gap:8px;padding:10px 20px;background:#0a0c10;border-top:1px solid var(--border);font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.code-label .dot-lang{width:8px;height:8px;border-radius:50%;background:var(--amber)}
-.code-label .dot-teal{width:8px;height:8px;border-radius:50%;background:var(--teal)}
-
-/* CALLOUTS */
-.callout{display:flex;gap:12px;padding:14px 18px;border-radius:10px;margin:16px 0;font-size:14px;line-height:1.55}
-.callout.tip{background:var(--green-glow);border:1px solid rgba(34,197,94,.2);color:#86efac}
-.callout.warn{background:var(--amber-glow);border:1px solid rgba(245,158,11,.2);color:#fcd34d}
-.callout.info{background:var(--accent-glow);border:1px solid rgba(59,130,246,.2);color:#93c5fd}
-.callout-icon{font-size:16px;flex-shrink:0;margin-top:1px}
-.callout p{margin:0}
-.callout strong{color:#fff}
-
-/* PERMISSION TABLE */
-.perm-table{width:100%;border-collapse:collapse;font-size:13.5px}
-.perm-table th{padding:10px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--border)}
-.perm-table td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
-.perm-table tr:last-child td{border-bottom:none}
-.perm-name{font-family:'DM Mono',monospace;color:var(--text)}
-.perm-val{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:6px;font-family:'DM Mono',monospace;font-size:12px}
-.perm-val.rw{background:var(--green-glow);color:var(--green);border:1px solid rgba(34,197,94,.2)}
-.perm-val.ro{background:var(--border);color:var(--muted)}
-.perm-note{color:var(--muted);font-size:13px}
-
-/* SECURITY BOX */
-.security-box{background:#120a0a;border:1px solid rgba(239,68,68,.2);border-radius:12px;padding:20px 22px;margin-top:16px}
-.security-box h4{color:#f87171;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.security-box ul{list-style:none;padding:0}
-.security-box ul li{color:#9ca3af;font-size:13.5px;padding:5px 0;display:flex;gap:8px}
-.security-box ul li::before{content:'→';color:#f87171;flex-shrink:0}
-
-/* FINAL CARD */
-.final-card{background:linear-gradient(135deg,#0f1a2e,#0d1117);border:1px solid rgba(59,130,246,.2);border-radius:16px;padding:32px;text-align:center;margin-top:56px}
-.final-card h3{font-family:'Instrument Serif',serif;font-size:26px;color:#f1f5f9;margin-bottom:12px}
-.final-card p{color:var(--muted);margin-bottom:24px;font-size:14.5px}
-.final-url{display:inline-block;font-family:'DM Mono',monospace;font-size:14px;color:var(--accent);background:var(--accent-glow);border:1px solid rgba(59,130,246,.2);border-radius:8px;padding:10px 20px}
-
-@media(max-width:640px){
-  .overview{grid-template-columns:repeat(3,1fr)}
-  .hero{padding:48px 20px 40px}
-  .step{padding-left:48px}
-  .container{padding:0 16px}
-}
+.container{max-width:780px;margin:0 auto;padding:0 24px;}
+.overview{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:48px auto 0;max-width:780px;}
+.overview-item{background:var(--surface);padding:20px 18px;text-align:center;}
+.overview-num{font-family:'Instrument Serif',serif;font-size:32px;line-height:1;margin-bottom:6px;}
+.overview-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.part-header{display:flex;align-items:center;gap:16px;margin:56px 0 20px;}
+.part-pill{display:inline-flex;align-items:center;padding:6px 14px;border-radius:100px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;flex-shrink:0;}
+.part-pill.chrome{background:var(--purple-glow);color:var(--purple);border:1px solid rgba(168,85,247,.25);}
+.part-pill.dc{background:var(--teal-glow);color:var(--teal);border:1px solid rgba(20,184,166,.25);}
+.part-pill.gh{background:var(--accent-glow);color:var(--accent);border:1px solid rgba(59,130,246,.25);}
+.part-line{flex:1;height:1px;background:var(--border);}
+.part-title{font-family:'Instrument Serif',serif;font-size:24px;color:#f1f5f9;white-space:nowrap;}
+.part-desc{color:var(--muted);margin-bottom:28px;font-size:15px;line-height:1.65;}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:32px;}
+.feature-card{background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.fc-icon{font-size:20px;margin-bottom:8px;}
+.fc-title{font-weight:600;color:var(--text);font-size:14px;margin-bottom:4px;}
+.fc-desc{font-size:13px;color:var(--muted);line-height:1.5;}
+.steps{margin-top:0;}
+.step{position:relative;padding-left:60px;margin-bottom:40px;}
+.step:last-child{margin-bottom:0;}
+.step-connector{position:absolute;left:19px;top:44px;bottom:-40px;width:2px;background:var(--border);}
+.step:last-child .step-connector{display:none;}
+.step-num{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--surface);border:2px solid var(--border-bright);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--accent);flex-shrink:0;z-index:1;}
+.step-num.pu{color:var(--purple);border-color:rgba(168,85,247,.3);}
+.step-num.te{color:var(--teal);border-color:rgba(20,184,166,.3);}
+.step-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;}
+.step-title{font-family:'Instrument Serif',serif;font-size:22px;color:#f1f5f9;line-height:1.2;padding-top:8px;}
+.step-badge{flex-shrink:0;margin-top:10px;font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);background:var(--border);border-radius:6px;padding:3px 8px;white-space:nowrap;}
+.step-body{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.step-content{padding:22px 24px;}
+.step-content p{color:#9ca3af;margin-bottom:14px;}
+.step-content p:last-child{margin-bottom:0;}
+.step-content a{color:var(--accent);text-decoration:none;}
+.step-content a:hover{text-decoration:underline;}
+.substeps{list-style:none;padding:0;margin:12px 0;}
+.substeps li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);color:#9ca3af;font-size:14.5px;align-items:flex-start;}
+.substeps li:last-child{border-bottom:none;padding-bottom:0;}
+.sn{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;margin-top:1px;}
+.sn.b{background:var(--accent-glow);border:1px solid rgba(59,130,246,.3);color:var(--accent);}
+.sn.p{background:var(--purple-glow);border:1px solid rgba(168,85,247,.3);color:var(--purple);}
+.sn.t{background:var(--teal-glow);border:1px solid rgba(20,184,166,.3);color:var(--teal);}
+.substeps li strong{color:var(--text);font-weight:600;}
+code{font-family:'DM Mono',monospace;font-size:12px;color:#7dd3fc;background:#090b0e;padding:2px 6px;border-radius:4px;}
+.code-block{background:#090b0e;border-top:1px solid var(--border);padding:16px 20px;font-family:'DM Mono',monospace;font-size:13px;color:#7dd3fc;white-space:pre-wrap;word-break:break-all;line-height:1.6;}
+.code-label{display:flex;align-items:center;gap:8px;padding:10px 20px;background:#0a0c10;border-top:1px solid var(--border);font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.dl{width:8px;height:8px;border-radius:50%;}
+.callout{display:flex;gap:12px;padding:14px 18px;border-radius:10px;margin:16px 0;font-size:14px;line-height:1.55;}
+.callout.tip{background:var(--green-glow);border:1px solid rgba(34,197,94,.2);color:#86efac;}
+.callout.warn{background:var(--amber-glow);border:1px solid rgba(245,158,11,.2);color:#fcd34d;}
+.callout.info{background:var(--accent-glow);border:1px solid rgba(59,130,246,.2);color:#93c5fd;}
+.callout.pu{background:var(--purple-glow);border:1px solid rgba(168,85,247,.2);color:#d8b4fe;}
+.ci{font-size:16px;flex-shrink:0;margin-top:1px;}
+.callout p{margin:0;}
+.callout strong{color:#fff;}
+.perm-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.perm-table th{padding:10px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--border);}
+.perm-table td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.perm-table tr:last-child td{border-bottom:none;}
+.pn{font-family:'DM Mono',monospace;color:var(--text);}
+.pv{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:6px;font-family:'DM Mono',monospace;font-size:12px;}
+.pv.rw{background:var(--green-glow);color:var(--green);border:1px solid rgba(34,197,94,.2);}
+.pv.ro{background:var(--border);color:var(--muted);}
+.pnote{color:var(--muted);font-size:13px;}
+.sec-box{background:#120a0a;border:1px solid rgba(239,68,68,.2);border-radius:12px;padding:20px 22px;margin-top:16px;}
+.sec-box h4{color:#f87171;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.sec-box ul{list-style:none;padding:0;}
+.sec-box ul li{color:#9ca3af;font-size:13.5px;padding:5px 0;display:flex;gap:8px;}
+.sec-box ul li::before{content:'→';color:#f87171;flex-shrink:0;}
+.final-card{background:linear-gradient(135deg,#0f1a2e,#0d1117);border:1px solid rgba(59,130,246,.2);border-radius:16px;padding:32px;text-align:center;margin-top:56px;}
+.final-card h3{font-family:'Instrument Serif',serif;font-size:26px;color:#f1f5f9;margin-bottom:12px;}
+.final-card p{color:var(--muted);margin-bottom:24px;font-size:14.5px;}
+.final-url{display:inline-block;font-family:'DM Mono',monospace;font-size:14px;color:var(--accent);background:var(--accent-glow);border:1px solid rgba(59,130,246,.2);border-radius:8px;padding:10px 20px;}
+@media(max-width:640px){.overview{grid-template-columns:1fr;}.hero{padding:48px 20px 40px;}.step{padding-left:48px;}.container{padding:0 16px;}.feature-grid{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
 
 <div class="hero">
-  <div class="hero-badge">⚡ Setup Guide</div>
-  <h1 class="hero-title">Let <em>Claude</em> publish to your GitHub</h1>
-  <p class="hero-sub">A step-by-step guide to connect your tools so Claude can post presentations, reports, and dashboards on your behalf — with one shareable link every time.</p>
-  <div class="hero-time"><span class="dot"></span>~15 minutes total · No coding required</div>
-
+  <div class="hero-badge">⚡ Power User Setup Guide</div>
+  <h1 class="hero-title">Set up Claude to work <em>autonomously</em> on your computer</h1>
+  <p class="hero-sub">Three tools. Once configured, Claude can browse the web, run commands, work with your local files, and publish anything it builds as a permanent shareable link.</p>
+  <div class="hero-time"><span class="dot"></span>~20 minutes total &nbsp;·&nbsp; No coding required</div>
   <div class="overview container">
-    <div class="overview-item"><div class="overview-num alpha">A</div><div class="overview-label">Chrome Extension</div></div>
-    <div class="overview-item"><div class="overview-num alpha">B</div><div class="overview-label">Desktop Commander</div></div>
-    <div class="overview-item"><div class="overview-num num">1</div><div class="overview-label">GitHub Account</div></div>
-    <div class="overview-item"><div class="overview-num num">2</div><div class="overview-label">Access Token</div></div>
-    <div class="overview-item"><div class="overview-num num">3</div><div class="overview-label">First Publish</div></div>
+    <div class="overview-item"><div class="overview-num" style="color:var(--purple)">①</div><div class="overview-label">Claude for Chrome</div></div>
+    <div class="overview-item"><div class="overview-num" style="color:var(--teal)">②</div><div class="overview-label">Desktop Commander</div></div>
+    <div class="overview-item"><div class="overview-num" style="color:var(--accent)">③</div><div class="overview-label">GitHub Publishing</div></div>
   </div>
 </div>
 
 <div class="container">
 
-  <div class="section-label prereq-label">Prerequisites — Install Once</div>
+<!-- ══════════════════════════════════════ PART 1 ══ -->
+<div class="part-header">
+  <span class="part-pill chrome">Part 1</span>
+  <div class="part-line"></div>
+  <div class="part-title">Claude for Chrome</div>
+  <div class="part-line"></div>
+</div>
+<p class="part-desc">A Chrome extension that gives Claude eyes and hands in your browser. Once installed, Claude can navigate websites, fill forms, read page content, and interact with web apps on your behalf.</p>
 
-  <div class="steps">
+<div class="feature-grid">
+  <div class="feature-card"><div class="fc-icon">🌐</div><div class="fc-title">Browse the web</div><div class="fc-desc">Claude can open URLs, read pages, and extract information from any site</div></div>
+  <div class="feature-card"><div class="fc-icon">🖱️</div><div class="fc-title">Click &amp; interact</div><div class="fc-desc">Navigate menus, fill forms, click buttons — Claude controls the browser</div></div>
+  <div class="feature-card"><div class="fc-icon">📊</div><div class="fc-title">Read dashboards</div><div class="fc-desc">Pull data from Power BI, Salesforce, or any web-based tool you use</div></div>
+  <div class="feature-card"><div class="fc-icon">⚡</div><div class="fc-title">Run shortcuts</div><div class="fc-desc">Save multi-step browser workflows as one-word commands you can reuse</div></div>
+</div>
 
-    <!-- PREREQ A -->
-    <div class="step">
-      <div class="step-num alpha">A</div>
-      <div class="step-connector"></div>
-      <div class="step-header">
-        <div class="step-title">Install Claude for Chrome</div>
-        <span class="step-time-badge">~2 min</span>
-      </div>
-      <div class="step-body prereq-body">
-        <div class="step-content">
-          <p>Claude for Chrome is a browser extension that lets Claude see and interact with your browser tabs. It's what allows Claude to navigate to GitHub, handle uploads, and do anything that lives in the browser — including publishing your files.</p>
-          <ol class="substeps">
-            <li><span class="sub-num teal">1</span><span>Open Chrome and go to the <a href="https://chromewebstore.google.com/detail/claude/phmgkibencnangdanhnhccdmklfckaoa" target="_blank">Claude for Chrome extension page</a> on the Chrome Web Store</span></li>
-            <li><span class="sub-num teal">2</span><span>Click <strong>Add to Chrome</strong> → <strong>Add extension</strong></span></li>
-            <li><span class="sub-num teal">3</span><span>Pin it to your toolbar: click the puzzle piece 🧩 icon in Chrome → click the pin next to Claude</span></li>
-            <li><span class="sub-num teal">4</span><span>Sign in with your Anthropic account when prompted</span></li>
-          </ol>
-          <div class="callout info">
-            <span class="callout-icon">ℹ️</span>
-            <p>Works on <strong>Chrome and Edge</strong> only. Requires a <strong>Claude Pro, Team, or Enterprise</strong> subscription to use browser automation.</p>
-          </div>
-          <div class="callout tip">
-            <span class="callout-icon">💡</span>
-            <p><strong>Verify it's working:</strong> Open claude.ai, start a new chat, and ask "what tab am I on?" — if Claude can name the page, you're connected.</p>
-          </div>
-        </div>
-      </div>
+<div class="steps">
+  <div class="step">
+    <div class="step-num pu">1</div><div class="step-connector"></div>
+    <div class="step-header">
+      <div class="step-title">Install the Chrome extension</div>
+      <span class="step-badge">~2 min</span>
     </div>
-
-    <!-- PREREQ B -->
-    <div class="step">
-      <div class="step-num alpha">B</div>
-      <div class="step-connector"></div>
-      <div class="step-header">
-        <div class="step-title">Install Desktop Commander</div>
-        <span class="step-time-badge">~3 min</span>
+    <div class="step-body">
+      <div class="step-content">
+        <p>This extension connects Claude.ai to your Chrome browser so it can see and interact with any page you have open.</p>
+        <ol class="substeps">
+          <li><span class="sn p">1</span><span>Open Chrome and search the <a href="https://chromewebstore.google.com" target="_blank">Chrome Web Store</a> for <strong>"Claude"</strong> by Anthropic</span></li>
+          <li><span class="sn p">2</span><span>Click <strong>Add to Chrome</strong> → <strong>Add extension</strong></span></li>
+          <li><span class="sn p">3</span><span>Click the Claude icon in your toolbar and <strong>sign in</strong> with your Claude.ai account</span></li>
+          <li><span class="sn p">4</span><span>Pin it to your toolbar: click the puzzle piece icon → pin Claude</span></li>
+        </ol>
+        <div class="callout tip"><span class="ci">💡</span><p><strong>Test it:</strong> Open a new Claude.ai chat, go to any webpage, and ask Claude "what's on this page?" — it should read the content.</p></div>
       </div>
-      <div class="step-body prereq-body">
-        <div class="step-content">
-          <p>Desktop Commander is a background tool (called an MCP server) that gives Claude access to your computer's file system. It's how Claude reads your GitHub token from your Downloads folder, saves files to your computer, and runs terminal commands — all automatically when you ask.</p>
-          <ol class="substeps">
-            <li><span class="sub-num teal">1</span><span>Go to <a href="https://claude.ai/settings/integrations" target="_blank">claude.ai → Settings → Integrations</a></span></li>
-            <li><span class="sub-num teal">2</span><span>Find <strong>Desktop Commander</strong> in the list and click <strong>Connect</strong> or <strong>Install</strong></span></li>
-            <li><span class="sub-num teal">3</span><span>Follow the prompts — a small background service installs on your computer</span></li>
-            <li><span class="sub-num teal">4</span><span>Restart Claude and the integration will show as <strong>Active</strong></span></li>
-          </ol>
-          <div class="callout warn">
-            <span class="callout-icon">⚠️</span>
-            <p><strong>Mac users:</strong> When prompted with a security dialog asking to allow file access, click <strong>Allow</strong>. This is required for Claude to read and write files on your computer.</p>
-          </div>
-        </div>
-        <div class="code-label"><span class="dot-teal"></span>What Desktop Commander unlocks</div>
-        <div style="overflow-x:auto;">
-          <table class="perm-table">
-            <thead><tr><th>Capability</th><th>What it means in practice</th></tr></thead>
-            <tbody>
-              <tr><td class="perm-name">Read files</td><td class="perm-note">Claude reads your GitHub token from Downloads automatically — no pasting required</td></tr>
-              <tr><td class="perm-name">Write files</td><td class="perm-note">Claude saves presentations, reports, and tools directly to your computer</td></tr>
-              <tr><td class="perm-name">Run commands</td><td class="perm-note">Claude can run git, Python, and other terminal commands in the background</td></tr>
-              <tr><td class="perm-name">Folder access</td><td class="perm-note">Limited to allowed folders (Downloads, Documents) — not your entire disk</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="step-content">
-          <div class="callout tip">
-            <span class="callout-icon">💡</span>
-            <p><strong>Verify it's working:</strong> Ask Claude "what's in my Downloads folder?" — if it lists your files, Desktop Commander is connected.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div><!-- /prereqs -->
-
-  <div class="section-label">GitHub Setup Steps</div>
-
-  <div class="steps">
-
-    <!-- STEP 1 -->
-    <div class="step">
-      <div class="step-num num">1</div>
-      <div class="step-connector"></div>
-      <div class="step-header">
-        <div class="step-title">Create a free GitHub account</div>
-        <span class="step-time-badge">~2 min</span>
-      </div>
-      <div class="step-body">
-        <div class="step-content">
-          <p>GitHub is where your published files will live. It's free and you only need to do this once.</p>
-          <ol class="substeps">
-            <li><span class="sub-num">1</span><span>Go to <a href="https://github.com/signup" target="_blank">github.com/signup</a> and create an account</span></li>
-            <li><span class="sub-num">2</span><span>Choose a username — this appears in your shareable links: <strong>yourusername.github.io/project-name</strong></span></li>
-            <li><span class="sub-num">3</span><span>Verify your email address when prompted</span></li>
-          </ol>
-          <div class="callout tip">
-            <span class="callout-icon">💡</span>
-            <p><strong>Already have GitHub?</strong> Skip to Step 2.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- STEP 2 -->
-    <div class="step">
-      <div class="step-num num">2</div>
-      <div class="step-connector"></div>
-      <div class="step-header">
-        <div class="step-title">Create a Personal Access Token</div>
-        <span class="step-time-badge">~3 min</span>
-      </div>
-      <div class="step-body">
-        <div class="step-content">
-          <p>This is a secure "key" that lets Claude push files to your GitHub on your behalf — without ever needing your password.</p>
-          <ol class="substeps">
-            <li><span class="sub-num">1</span><span>Go to <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">github.com/settings/personal-access-tokens/new</a></span></li>
-            <li><span class="sub-num">2</span><span>Under <strong>Token name</strong>, enter something like <strong>Claude Deploy</strong></span></li>
-            <li><span class="sub-num">3</span><span>Under <strong>Repository access</strong>, select <strong>All repositories</strong></span></li>
-            <li><span class="sub-num">4</span><span>Under <strong>Permissions → Repository</strong>, find <strong>Contents</strong> and set it to <strong>Read and write</strong></span></li>
-            <li><span class="sub-num">5</span><span>Click <strong>Generate token</strong> and copy it immediately</span></li>
-          </ol>
-          <div class="callout warn">
-            <span class="callout-icon">⚠️</span>
-            <p><strong>Copy your token now.</strong> GitHub only shows it once. If you close the page without copying, you'll need to generate a new one.</p>
-          </div>
-        </div>
-        <div class="code-label"><span class="dot-lang"></span>Required permission</div>
-        <div style="overflow-x:auto;">
-          <table class="perm-table">
-            <thead><tr><th>Permission</th><th>Value</th><th>Why</th></tr></thead>
-            <tbody>
-              <tr><td class="perm-name">Contents</td><td><span class="perm-val rw">✓ Read and write</span></td><td class="perm-note">Lets Claude create and update files in your repos</td></tr>
-              <tr><td class="perm-name">Metadata</td><td><span class="perm-val ro">Read-only (auto)</span></td><td class="perm-note">Added automatically by GitHub</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- STEP 3 -->
-    <div class="step">
-      <div class="step-num num">3</div>
-      <div class="step-connector"></div>
-      <div class="step-header">
-        <div class="step-title">Save the token where Claude can find it</div>
-        <span class="step-time-badge">~1 min</span>
-      </div>
-      <div class="step-body">
-        <div class="step-content">
-          <p>Save your token in a plain text file in your Downloads folder. Desktop Commander lets Claude read this file automatically whenever you ask it to publish something — no pasting required.</p>
-          <ol class="substeps">
-            <li><span class="sub-num">1</span><span>Open <strong>TextEdit</strong> (Mac) or <strong>Notepad</strong> (Windows)</span></li>
-            <li><span class="sub-num">2</span><span>Paste your token — it looks like <code style="font-family:'DM Mono',monospace;font-size:12px;color:#7dd3fc;background:#090b0e;padding:2px 6px;border-radius:4px;">github_pat_11ABC...</code></span></li>
-            <li><span class="sub-num">3</span><span>Save as <strong>Githubtoken.rtf</strong> in your <strong>Downloads</strong> folder</span></li>
-          </ol>
-        </div>
-        <div class="code-label"><span class="dot-lang"></span>What your token file should look like</div>
-        <div class="code-block">github_pat_11ABCDEFG0xxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
-        <div class="step-content">
-          <div class="security-box">
-            <h4>🔒 Keep your token safe</h4>
-            <ul>
-              <li>Never paste it into a Claude chat message — it becomes visible in your history</li>
-              <li>Never share the token file with others</li>
-              <li>If exposed, delete it at github.com/settings/tokens and generate a new one</li>
-              <li>Fine-grained tokens (the kind you made) are safer than classic tokens — they only access what you allow</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- STEP 4 -->
-    <div class="step">
-      <div class="step-num num">4</div>
-      <div class="step-connector"></div>
-      <div class="step-header">
-        <div class="step-title">Ask Claude to publish anything</div>
-        <span class="step-time-badge">Ongoing</span>
-      </div>
-      <div class="step-body">
-        <div class="step-content">
-          <p>Once your token is saved and the extensions are installed, publishing is just one sentence. Claude handles creating the repo, enabling GitHub Pages, and giving you a live link automatically.</p>
-          <ol class="substeps">
-            <li><span class="sub-num">→</span><span><em>"Post this presentation to my GitHub so I can share a link to it"</em></span></li>
-            <li><span class="sub-num">→</span><span><em>"Create a new repo called [name] and publish this as a live link"</em></span></li>
-            <li><span class="sub-num">→</span><span><em>"Push the updated version to github.com/yourusername/your-repo"</em></span></li>
-            <li><span class="sub-num">→</span><span><em>"Update the GitHub version with today's changes"</em></span></li>
-          </ol>
-          <div class="callout tip">
-            <span class="callout-icon">💡</span>
-            <p><strong>One repo, one permanent link.</strong> Once GitHub Pages is enabled, every update Claude pushes appears at the same URL automatically — share it before the content is even finished.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div><!-- /steps -->
-
-  <div class="final-card">
-    <h3>You're ready to publish</h3>
-    <p>Every file Claude creates — presentations, tools, reports, dashboards — can now have a permanent shareable link in seconds.</p>
-    <div class="final-url">yourusername.github.io/your-project</div>
-    <p style="margin-top:16px;font-size:13px;color:#4b5563;">The link never changes · Updates instantly · Works on any device</p>
-  </div>
-
-  <div class="section-label" style="margin-top:56px;">Token Management</div>
-
-  <div class="step-body" style="margin-bottom:0">
-    <div class="step-content">
-      <p style="margin-bottom:16px;">As you use Claude more, here's how to manage your token:</p>
-      <ol class="substeps">
-        <li><span class="sub-num">→</span><span><strong>New repos are covered automatically</strong> — if you selected "All repositories," any repo Claude creates is already accessible</span></li>
-        <li><span class="sub-num">→</span><span><strong>Token expired?</strong> Generate a new one, overwrite <strong>Githubtoken.rtf</strong>, and you're back up instantly</span></li>
-        <li><span class="sub-num">→</span><span><strong>Token compromised?</strong> Delete it at <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a> immediately, generate a new one</span></li>
-        <li><span class="sub-num">→</span><span><strong>One token, many projects</strong> — no need to create a new token for every repo you publish</span></li>
-      </ol>
     </div>
   </div>
+
+  <div class="step">
+    <div class="step-num pu">2</div><div class="step-connector"></div>
+    <div class="step-header">
+      <div class="step-title">Enable it in Claude.ai settings</div>
+      <span class="step-badge">~1 min</span>
+    </div>
+    <div class="step-body">
+      <div class="step-content">
+        <p>The extension needs to be enabled as a connector in Claude.ai before it can work.</p>
+        <ol class="substeps">
+          <li><span class="sn p">1</span><span>Go to <a href="https://claude.ai/settings/connectors" target="_blank">claude.ai/settings/connectors</a></span></li>
+          <li><span class="sn p">2</span><span>Find <strong>Claude for Chrome</strong> in the list and toggle it <strong>on</strong></span></li>
+          <li><span class="sn p">3</span><span>Start a new chat — Claude will now have browser access tools available</span></li>
+        </ol>
+        <div class="callout pu"><span class="ci">✨</span><p><strong>Shortcut ideas:</strong> Daily email summary, checking CRM dashboards, pulling competitor pricing, generating weekly reports — any repetitive browser task becomes one command.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ PART 2 ══ -->
+<div class="part-header">
+  <span class="part-pill dc">Part 2</span>
+  <div class="part-line"></div>
+  <div class="part-title">Desktop Commander</div>
+  <div class="part-line"></div>
+</div>
+<p class="part-desc">A local server that gives Claude access to your file system and terminal. With it, Claude can read and write files, run scripts, and execute commands on your computer — securely and locally.</p>
+
+<div class="feature-grid">
+  <div class="feature-card"><div class="fc-icon">📁</div><div class="fc-title">Read &amp; write files</div><div class="fc-desc">Claude can access your Downloads, Documents, and other folders you allow</div></div>
+  <div class="feature-card"><div class="fc-icon">⌨️</div><div class="fc-title">Run terminal commands</div><div class="fc-desc">Execute scripts, run Python, manage git repos, automate tasks</div></div>
+  <div class="feature-card"><div class="fc-icon">📊</div><div class="fc-title">Process local data</div><div class="fc-desc">Analyze Excel files, CSVs, and PDFs from your computer without uploading</div></div>
+  <div class="feature-card"><div class="fc-icon">🔗</div><div class="fc-title">Connect everything</div><div class="fc-desc">Combine with the Chrome extension to move data between browser and local files</div></div>
+</div>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-num te">3</div><div class="step-connector"></div>
+    <div class="step-header">
+      <div class="step-title">Install Desktop Commander</div>
+      <span class="step-badge">~3 min</span>
+    </div>
+    <div class="step-body">
+      <div class="step-content">
+        <p>Desktop Commander runs as a background server on your Mac. It requires Node.js (a free runtime) to be installed first.</p>
+        <ol class="substeps">
+          <li><span class="sn t">1</span><span>Check if Node.js is installed: open <strong>Terminal</strong> and type <code>node --version</code>. If you see a version number, you're good. If not, download it free from <a href="https://nodejs.org" target="_blank">nodejs.org</a> (choose the LTS version)</span></li>
+          <li><span class="sn t">2</span><span>In Terminal, paste and run the install command below</span></li>
+          <li><span class="sn t">3</span><span>Follow any prompts — it sets itself up automatically</span></li>
+        </ol>
+      </div>
+      <div class="code-label"><span class="dl" style="background:var(--teal)"></span>Terminal — run this once</div>
+      <div class="code-block">npx @wonderwhy-er/desktop-commander setup</div>
+      <div class="step-content" style="padding-top:16px;">
+        <div class="callout info"><span class="ci">ℹ️</span><p>This command installs Desktop Commander <em>and</em> automatically registers it with Claude. You may be prompted to allow permissions — click Allow.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num te">4</div><div class="step-connector"></div>
+    <div class="step-header">
+      <div class="step-title">Connect it to Claude.ai</div>
+      <span class="step-badge">~1 min</span>
+    </div>
+    <div class="step-body">
+      <div class="step-content">
+        <p>Just like the Chrome extension, Desktop Commander needs to be enabled as a connector in Claude.ai settings.</p>
+        <ol class="substeps">
+          <li><span class="sn t">1</span><span>Go to <a href="https://claude.ai/settings/connectors" target="_blank">claude.ai/settings/connectors</a></span></li>
+          <li><span class="sn t">2</span><span>Find <strong>Desktop Commander</strong> in the list and toggle it <strong>on</strong></span></li>
+          <li><span class="sn t">3</span><span>If it doesn't appear, try running the setup command again in Terminal — it registers automatically</span></li>
+        </ol>
+        <div class="callout tip"><span class="ci">💡</span><p><strong>Test it:</strong> Ask Claude "what files are in my Downloads folder?" — it should list them. If it can, Desktop Commander is working.</p></div>
+        <div class="callout warn"><span class="ci">⚠️</span><p><strong>Security note:</strong> Desktop Commander only accesses folders you allow. By default it has broad access, but you can restrict this in its settings at any time.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ PART 3 ══ -->
+<div class="part-header">
+  <span class="part-pill gh">Part 3</span>
+  <div class="part-line"></div>
+  <div class="part-title">GitHub Publishing</div>
+  <div class="part-line"></div>
+</div>
+<p class="part-desc">Once Claude builds something — a presentation, report, dashboard, or tool — this is how it publishes it as a permanent shareable link in seconds, without you touching a line of code.</p>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-num">5</div><div class="step-connector"></div>
+    <div class="step-header">
+      <div class="step-title">Create a free GitHub account</div>
+      <span class="step-badge">~2 min</span>
+    </div>
+    <div class="step-body">
+      <div class="step-content">
+        <p>GitHub is free hosting for your files. Your links will look like <code>yourusername.github.io/project-name</code>.</p>
+        <ol class="substeps">
+          <li><span class="sn b">1</span><span>Go to <a href="https://github.com/signup" target="_blank">github.com/signup</a> and create a free account</span></li>
+          <li><span class="sn b">2</span><span>Choose a username — it appears in every link Claude publishes for you</span></li>
+          <li><span class="sn b">3</span><span>Verify your email address when prompted</span></li>
+        </ol>
+        <div class="callout tip"><span class="ci">💡</span><p><strong>Already have GitHub?</strong> Skip to Step 6.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">6</div><div class="step-connector"></div>
+    <div class="step-header">
+      <div class="step-title">Create a Personal Access Token</div>
+      <span class="step-badge">~3 min</span>
+    </div>
+    <div class="step-body">
+      <div class="step-content">
+        <p>A secure key that lets Claude push files to GitHub on your behalf — without ever needing your password.</p>
+        <ol class="substeps">
+          <li><span class="sn b">1</span><span>Go to <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">github.com/settings/personal-access-tokens/new</a></span></li>
+          <li><span class="sn b">2</span><span>Under <strong>Token name</strong>, enter <strong>Claude Deploy</strong></span></li>
+          <li><span class="sn b">3</span><span>Under <strong>Repository access</strong>, select <strong>All repositories</strong></span></li>
+          <li><span class="sn b">4</span><span>Under <strong>Permissions → Repository → Contents</strong>, set to <strong>Read and write</strong></span></li>
+          <li><span class="sn b">5</span><span>Click <strong>Generate token</strong> and copy it immediately — GitHub only shows it once</span></li>
+        </ol>
+      </div>
+      <div class="code-label"><span class="dl" style="background:var(--amber)"></span>Required permission</div>
+      <table class="perm-table">
+        <thead><tr><th>Permission</th><th>Value</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td class="pn">Contents</td><td><span class="pv rw">✓ Read and write</span></td><td class="pnote">Lets Claude create and update files in your repos</td></tr>
+          <tr><td class="pn">Metadata</td><td><span class="pv ro">Read-only (auto)</span></td><td class="pnote">Required by GitHub — added automatically</td></tr>
+        </tbody>
+      </table>
+      <div class="step-content">
+        <div class="callout warn"><span class="ci">⚠️</span><p><strong>Copy your token immediately.</strong> GitHub only shows it once. If you close the page without copying it, generate a new one.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">7</div><div class="step-connector"></div>
+    <div class="step-header">
+      <div class="step-title">Save the token where Claude can find it</div>
+      <span class="step-badge">~1 min</span>
+    </div>
+    <div class="step-body">
+      <div class="step-content">
+        <p>Save your token as a plain text file in your Downloads folder. Claude reads it automatically when you ask it to publish — no pasting into chat required.</p>
+        <ol class="substeps">
+          <li><span class="sn b">1</span><span>Open <strong>TextEdit</strong> (Mac) or <strong>Notepad</strong> (Windows)</span></li>
+          <li><span class="sn b">2</span><span>Paste your token — it starts with <code>github_pat_...</code></span></li>
+          <li><span class="sn b">3</span><span>Save it as <strong>Githubtoken.rtf</strong> in your <strong>Downloads</strong> folder</span></li>
+        </ol>
+      </div>
+      <div class="code-label"><span class="dl" style="background:var(--amber)"></span>Your token file should contain exactly this</div>
+      <div class="code-block">github_pat_11ABCDEFG0xxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+      <div class="step-content">
+        <div class="sec-box">
+          <h4>🔒 Keep this token safe</h4>
+          <ul>
+            <li>Never paste it directly into a chat — it becomes visible in your history</li>
+            <li>Never share the token file with others</li>
+            <li>If you think it was exposed, delete it at <a href="https://github.com/settings/personal-access-tokens" target="_blank" style="color:#f87171;">GitHub settings</a> and generate a new one</li>
+            <li>Fine-grained tokens (the kind you just made) are safer than classic tokens — they only access what you explicitly allow</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">8</div><div class="step-connector"></div>
+    <div class="step-header">
+      <div class="step-title">Enable GitHub Pages on your first repo</div>
+      <span class="step-badge">~2 min</span>
+    </div>
+    <div class="step-body">
+      <div class="step-content">
+        <p>GitHub Pages turns any repo into a live website with a permanent link. Claude can create repos automatically — you just need to enable Pages once per project.</p>
+        <ol class="substeps">
+          <li><span class="sn b">1</span><span>Tell Claude: <em>"Create a new GitHub repo called [name] and publish this as a live link"</em> — it handles everything</span></li>
+          <li><span class="sn b">2</span><span>Or manually: <a href="https://github.com/new" target="_blank">github.com/new</a> → Public → Settings → Pages → Branch: main → Save</span></li>
+          <li><span class="sn b">3</span><span>Within 1–2 minutes your file is live at <code>yourusername.github.io/repo-name/</code></span></li>
+        </ol>
+        <div class="callout tip"><span class="ci">💡</span><p><strong>One repo, one link.</strong> Once Pages is enabled, every time Claude pushes an update the link stays the same. Share it before the content is even finished — it updates automatically.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">9</div>
+    <div class="step-header">
+      <div class="step-title">Ask Claude to publish anything</div>
+      <span class="step-badge">Ongoing</span>
+    </div>
+    <div class="step-body">
+      <div class="step-content">
+        <p>With all three tools active, publishing is just one sentence. Claude reads your token from Downloads, pushes the file, and gives you the live URL — automatically.</p>
+        <ol class="substeps">
+          <li><span class="sn b">→</span><span><em>"Post this presentation to my GitHub so I can share a link"</em></span></li>
+          <li><span class="sn b">→</span><span><em>"Create a new repo called [name] and publish this"</em></span></li>
+          <li><span class="sn b">→</span><span><em>"Update the GitHub version with the latest changes"</em></span></li>
+          <li><span class="sn b">→</span><span><em>"What files are in my Downloads folder?"</em> (Desktop Commander)</span></li>
+          <li><span class="sn b">→</span><span><em>"Read this Excel file and summarize the data"</em> (Desktop Commander)</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="final-card">
+  <h3>You're fully set up</h3>
+  <p>Claude can now browse the web, work with your local files, and publish anything it builds as a permanent shareable link — all from a single conversation.</p>
+  <div class="final-url">yourusername.github.io/your-project</div>
+  <p style="margin-top:16px;font-size:13px;color:#4b5563;">The link never changes &nbsp;·&nbsp; Updates instantly &nbsp;·&nbsp; Works on any device &nbsp;·&nbsp; No code required</p>
+</div>
 
 </div>
 </body>
